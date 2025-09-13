@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Buyer {
+  id          String   @id @default(uuid())
+  fullName    String
+  email       String?
+  phone       String
+  city        City
+  propertyType PropertyType
+  bhk         BHK?
+  purpose     Purpose
+  budgetMin   Int?
+  budgetMax   Int?
+  timeline    Timeline
+  source      Source
+  status      Status   @default(New)
+  notes       String?  @db.Text
+  tags        String[]
+  ownerId     String
+  updatedAt   DateTime @updatedAt
+  history     BuyerHistory[]
+}
+
+model BuyerHistory {
+  id        String   @id @default(uuid())
+  buyerId   String
+  changedBy String
+  changedAt DateTime @default(now())
+  diff      Json
+  Buyer     Buyer    @relation(fields: [buyerId], references: [id])
+}
+
+enum City { Chandigarh Mohali Zirakpur Panchkula Other }
+enum PropertyType { Apartment Villa Plot Office Retail }
+enum BHK { One Two Three Four Studio }
+enum Purpose { Buy Rent }
+enum Timeline { _0_3m _3_6m _gt6m Exploring }
+enum Source { Website Referral Walk_in Call Other }
+enum Status { New Qualified Contacted Visited Negotiation Converted Dropped }
